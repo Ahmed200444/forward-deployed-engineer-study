@@ -42162,6 +42162,11 @@ if sys.platform == "emscripten":
       '<dl class="hero-stats"><div><dt>Lessons</dt><dd>' + nL + '</dd></div><div><dt>Auto-graded exercises</dt><dd>' + nE + '</dd></div><div><dt>Projects</dt><dd>' + pt.all + '<small class="hs-sub">' + pt.browser + ' in browser · ' + pt.local + ' local</small></dd></div><div><dt>Installs for in-browser work</dt><dd>0</dd></div></dl>' +
       '</div><div class="hero-term" aria-hidden="true"><div class="ht-bar"><i></i><i></i><i></i><span>verify_webhook.py · tests</span></div>' +
       '<pre><span class="ht-c">$ run checks</span>\n<span class="ht-ok">✓</span> fresh signature accepted\n<span class="ht-ok">✓</span> tampered body rejected\n<span class="ht-ok">✓</span> stale timestamp rejected\n<span class="ht-ok">✓</span> malformed header rejected\n<span class="ht-ok">✓</span> constant-time compare\n\n<span class="ht-sum">5 passed</span> <span class="ht-c">in 0.0 s · Pyodide</span></pre></div></section>';
+    html += '<section aria-labelledby="home-practice-title"><h2 id="home-practice-title">Try it now</h2>' +
+      '<p class="hero-sub2">Pick a short exercise, jump into a customer project, or browse everything you can build.</p><div class="pillars">' +
+      '<div class="pillar"><h3>Run your first Python check</h3><p>Write a greeting function and see which test cases pass. A good first stop if you are new to the site.</p><a class="btn" href="#/ex/e1">Open the first exercise</a></div>' +
+      '<div class="pillar"><h3>Try a customer pilot</h3><p>Work with simulated helpdesk tickets, check results against acceptance criteria, and make a go/no-go decision.</p><a class="btn primary" href="#/fde/project">Open the pilot capstone</a></div>' +
+      '<div class="pillar"><h3>Find a project to build</h3><p>Compare projects you can run in your browser with larger projects you download and run on your computer.</p><a class="btn" href="#/projects">Browse all projects</a></div></div></section>';
     var due = dueReviews().length, week = weekSummary(0);
     html += '<div class="grid home-stats">' +
       '<a class="stat stat-link" href="#/review"><div class="v">' + due + '</div><div class="l">' + (due === 1 ? "question" : "questions") + ' due for review</div></a>' +
