@@ -44731,9 +44731,14 @@ if sys.platform == "emscripten":
     if (state.theme) rootEl.setAttribute("data-theme", state.theme); else rootEl.removeAttribute("data-theme");
     paintThemeBtns(); SEARCH_INDEX = null;
     var a = document.activeElement, typing = (a && view.contains(a) && /^(TEXTAREA|INPUT|SELECT)$/.test(a.tagName)) || !!view.querySelector("[data-gh-review]:not([hidden])");
+    var group = projectGroupHash(), retainGroupFocus = !!group && a === document.getElementById(group);
     if (why === "restored") navPhase = null;
     store.quiet = true;
     try { if (why === "restored" || !typing) render(); else paintNav(currentRoute().id); } finally { store.quiet = false; }
+    if (retainGroupFocus){
+      var currentHeading = document.getElementById(group);
+      if (currentHeading && currentHeading !== a) currentHeading.focus({ preventScroll: true });
+    }
     if (why === "restored"){
       var n = document.createElement("p"); n.className = "callout"; n.setAttribute("role", "status");
       n.textContent = "Your progress was restored from a backup in another tab, so this page now shows the restored progress. Changes this tab had not saved yet were not applied.";
