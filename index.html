@@ -96,6 +96,10 @@ code,pre,textarea.code{font-family:"JetBrains Mono",ui-monospace,Consolas,monosp
 .view .pillar h3{margin:0 0 4px;font-size:16px}
 .view .pillar p{margin:0 0 10px;font-size:14px;color:var(--muted)}
 .view .pillar p.meta{margin:10px 0 0;font-size:12.5px}
+.home-practice .pillar{display:flex;flex-direction:column;align-items:flex-start}
+.home-practice .pillar .btn{margin-top:auto;max-width:100%;min-height:44px;text-align:left}
+.project-group{scroll-margin-top:16px}
+.project-group:focus-visible{outline-offset:4px}
 .view .tags{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .view .tags li{margin:0;line-height:1.6;font-size:12px;font-weight:500;padding:2px 9px;border-radius:99px;background:var(--surface-2);border:1px solid var(--border);color:var(--text)}
 .phase-card{transition:border-color .15s,transform .15s,box-shadow .15s}
@@ -103,7 +107,7 @@ code,pre,textarea.code{font-family:"JetBrains Mono",ui-monospace,Consolas,monosp
 .phase-card.pc-feature{border-color:var(--accent);background:linear-gradient(0deg,var(--surface),var(--surface)) padding-box,linear-gradient(135deg,var(--accent),#7c5cff) border-box;border:1.5px solid transparent}
 @media (prefers-reduced-motion: reduce){.phase-card{transition:none}.phase-card:hover{transform:none}}
 @media (max-width:1180px){.hero{grid-template-columns:minmax(0,1fr)}.hero-term{max-width:560px}}
-@media (max-width:700px){.hero{padding:24px 18px 20px;border-radius:12px}.hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pillars{grid-template-columns:minmax(0,1fr)}.view .hero-term pre{font-size:11.5px}}
+@media (max-width:700px){.hero{padding:24px 18px 20px;border-radius:12px}.hero-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pillars{grid-template-columns:minmax(0,1fr)}.hero-term{display:none}}
 
 #view:focus{outline:none}
 
@@ -42162,7 +42166,7 @@ if sys.platform == "emscripten":
       '<dl class="hero-stats"><div><dt>Lessons</dt><dd>' + nL + '</dd></div><div><dt>Auto-graded exercises</dt><dd>' + nE + '</dd></div><div><dt>Projects</dt><dd>' + pt.all + '<small class="hs-sub">' + pt.browser + ' in browser · ' + pt.local + ' local</small></dd></div><div><dt>Installs for in-browser work</dt><dd>0</dd></div></dl>' +
       '</div><div class="hero-term" aria-hidden="true"><div class="ht-bar"><i></i><i></i><i></i><span>verify_webhook.py · tests</span></div>' +
       '<pre><span class="ht-c">$ run checks</span>\n<span class="ht-ok">✓</span> fresh signature accepted\n<span class="ht-ok">✓</span> tampered body rejected\n<span class="ht-ok">✓</span> stale timestamp rejected\n<span class="ht-ok">✓</span> malformed header rejected\n<span class="ht-ok">✓</span> constant-time compare\n\n<span class="ht-sum">5 passed</span> <span class="ht-c">in 0.0 s · Pyodide</span></pre></div></section>';
-    html += '<section aria-labelledby="home-practice-title"><h2 id="home-practice-title">Try it now</h2>' +
+    html += '<section class="home-practice" aria-labelledby="home-practice-title"><h2 id="home-practice-title">Try it now</h2>' +
       '<p class="hero-sub2">Pick a short exercise, jump into a customer project, or browse everything you can build.</p><div class="pillars">' +
       '<div class="pillar"><h3>Run your first Python check</h3><p>Write a greeting function and see which test cases pass. A good first stop if you are new to the site.</p><a class="btn" href="#/ex/e1">Open the first exercise</a></div>' +
       '<div class="pillar"><h3>Try a customer pilot</h3><p>Work with simulated helpdesk tickets, check results against acceptance criteria, and make a go/no-go decision.</p><a class="btn primary" href="#/fde/project">Open the pilot capstone</a></div>' +
@@ -44282,19 +44286,19 @@ if sys.platform == "emscripten":
       '<p class="lede">' + t.all + ' projects: ' + t.browser + ' run in your browser and are checked automatically, and ' + t.local + ' are larger systems you download and run on your own computer. When you publish, you get the code, the data, a README written from your code and real tests.</p>' +
       '<p class="meta">' + done + ' of ' + PORTFOLIO.length + ' portfolio projects pass every check.</p>' +
       '<nav class="pf-jump" aria-label="Project groups"><a href="#pf-g-portfolio">Portfolio projects (' + t.portfolio + ')</a><a href="#pf-g-phase">Phase projects (' + t.phase + ')</a><a href="#pf-g-local">Local projects (' + t.local + ')</a></nav>' +
-      '<h2 id="pf-g-portfolio">Portfolio projects <span class="meta">· ' + t.portfolio + ' · run in your browser</span></h2>' +
+      '<h2 id="pf-g-portfolio" class="project-group" tabindex="-1">Portfolio projects <span class="meta">· ' + t.portfolio + ' · run in your browser</span></h2>' +
       '<p>Each one solves a realistic problem from a different area of AI engineering, comes with its own data, and is checked automatically.</p><div class="phase-cards pf-cards">';
     PORTFOLIO.forEach(function(p){
       var st = projectStatus(p.id);
       html += projCard({ href: "#/projects/" + p.id, title: p.title, phase: p.level.replace(/^After /, "Best after "), needs: "Nothing to install · " + EX[p.id].tests.length + " checks", status: st.text, cls: st.cls, desc: p.lede });
     });
-    html += '</div><h2 id="pf-g-phase">Phase projects <span class="meta">· ' + t.phase + ' · run in your browser</span></h2><p>Each phase ends with a smaller project that combines what it taught. You can publish these too.</p><div class="phase-cards pf-cards">';
+    html += '</div><h2 id="pf-g-phase" class="project-group" tabindex="-1">Phase projects <span class="meta">· ' + t.phase + ' · run in your browser</span></h2><p>Each phase ends with a smaller project that combines what it taught. You can publish these too.</p><div class="phase-cards pf-cards">';
     PHASES.forEach(function(ph){
       if (!ph.project) return;
       var st = projectStatus(ph.project), ex = EX[ph.project];
       html += projCard({ href: "#/" + rid(ph, "project"), title: ph.projectTitle, phase: "Phase " + ph.n + ": " + ph.title, needs: "The Phase " + ph.n + " lessons · " + (ex && ex.tests ? ex.tests.length + " checks" : "checked automatically"), status: st.text, cls: st.cls, desc: ph.fde || ph.intro || "" });
     });
-    html += '</div><h2 id="pf-g-local">Local projects <span class="meta">· ' + t.local + ' · run on your computer</span></h2><p>Bigger systems that need a real Python install: a FastAPI backend, PyTorch training, a FAISS RAG service, an agent with an MCP server, and the capstone. Each has complete source code, a lockfile and tests you run on your computer.</p><div class="phase-cards pf-cards">';
+    html += '</div><h2 id="pf-g-local" class="project-group" tabindex="-1">Local projects <span class="meta">· ' + t.local + ' · run on your computer</span></h2><p>Bigger systems that need a real Python install: a FastAPI backend, PyTorch training, a FAISS RAG service, an agent with an MCP server, and the capstone. Each has complete source code, a lockfile and tests you run on your computer.</p><div class="phase-cards pf-cards">';
     LOCAL.forEach(function(lp){
       var ok = !!state.ex["local:" + lp.id], ph2 = PHASE_BY_ID[lp.phase], gi = (state.gh.items || {})["local:" + lp.id] || {};
       var pub = gi.status === "published" ? projectStatus("local:" + lp.id) : {};
@@ -44623,7 +44627,12 @@ if sys.platform == "emscripten":
   }
 
   /* ---------- router ---------- */
+  function projectGroupHash(){
+    var hash = location.hash || "";
+    return /^#pf-g-(portfolio|phase|local)$/.test(hash) ? hash.slice(1) : "";
+  }
   function currentRoute(){
+    if (projectGroupHash()) return ROUTES[routeIndex.projects];
     var id;
     try { id = decodeURIComponent((location.hash || "").replace(/^#\/?/, "")); }
     catch(e){ return ROUTES[0]; }
@@ -44731,19 +44740,34 @@ if sys.platform == "emscripten":
       view.insertBefore(n, view.firstChild);
     }
   };
+  function focusProjectGroup(){
+    var id = projectGroupHash();
+    var heading = id && document.getElementById(id);
+    if (!heading) return false;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView({ block: "start" });
+    return true;
+  }
   window.addEventListener("hashchange", function(){
     if (details) details.open = false;
-    render(); window.scrollTo(0, 0);
-    view.focus({ preventScroll: true });
+    render();
+    if (!focusProjectGroup()){
+      window.scrollTo(0, 0);
+      view.focus({ preventScroll: true });
+    }
   });
   document.querySelectorAll("[data-nav]").forEach(function(n){
     n.addEventListener("click", function(ev){
       var a = ev.target.closest("a"); if (!a) return;
       if (details) details.open = false;
-      if (a.getAttribute("href") === location.hash){ window.scrollTo(0, 0); }
+      if (a.getAttribute("href") === location.hash){
+        window.scrollTo(0, 0);
+        if (n.dataset.nav === "mobile") view.focus({ preventScroll: true });
+      }
     });
   });
   render();
+  focusProjectGroup();
 })();
 </script>
 
