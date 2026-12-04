@@ -130,7 +130,7 @@ async function rvIdle(p){ await p.waitForFunction(()=>{ const s=document.querySe
   await p.click('[data-act="gh-cancel"]');
   // Publish a Python phase project through the real handlers, preserving only evidence for the exact source.
   await p.goto(B+'#/project'); await p.waitForSelector('[data-act="gh-publish"]:visible');
-  await p.locator('details.gh-readme > summary').click();
+  // The hosted design hides the standalone README panel; inspect its generated value without opening it.
   const readme = p.locator('#gh-readme'), editor = p.locator('#code');
   const solvedCode = await p.inputValue('#sol-code');
   const marker = 'FDE-PUBLISH-README-TEST-OUTPUT';
@@ -157,9 +157,7 @@ async function rvIdle(p){ await p.waitForFunction(()=>{ const s=document.querySe
   await p.reload();
   await p.waitForSelector('#gh-readme', { state: 'attached' });
   ok('P17 reload cannot restore stale evidence from saved completion', /No recorded test run for this version/.test(await p.inputValue('#gh-readme')));
-  await p.goto(B+'#/lesson/l1');
-  await p.waitForSelector('#gh-readme', { state: 'attached' });
-  const lessonREADME = await p.inputValue('#gh-readme');
-  ok('P18 lesson README links source and packaged examples without claiming test results', /\/\#\/lesson\/l1/.test(lessonREADME) && /\]\(examples\/example-1\./.test(lessonREADME) && /not a tested standalone project/.test(lessonREADME));
+  const receipt = await p.locator('[data-gh-state] a').evaluateAll(anchors => anchors.map(a => a.getAttribute('href')));
+  ok('P18 saved project shows the GitHub commit receipt after reload', receipt.some(url => /\/commit\/[0-9a-f]{40}$/i.test(url || '')), JSON.stringify(receipt));
   await b.close(); console.log(out.join('\n')); console.log(out.filter(x=>!x.startsWith('PASS')).length+' not passing of '+out.length); if (out.some(x=>!x.startsWith('PASS'))) process.exitCode=1;
 })().catch(e=>{ console.log(out.join('\n')); console.error('CRASH',e); process.exit(1); });
