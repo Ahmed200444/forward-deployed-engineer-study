@@ -40345,7 +40345,8 @@ if sys.platform == "emscripten":
       '<p class="hero-lede">A forward deployed engineer builds LLM, RAG and agent systems inside a customer\'s company: on their data, in their systems, past their security review. Then they turn what worked into reusable tools. This path goes from Python foundations to that customer work, and every lesson, quiz and exercise runs in this page.</p>' +
       '<div class="hero-cta">' + (cont
         ? '<a class="btn hero-btn" href="#/' + state.last + '">Continue: ' + esc(ROUTES[routeIndex[state.last]].title) + ' →</a><a class="btn hero-btn-ghost" href="#/fde">The FDE course</a>'
-        : '<a class="btn hero-btn" href="#/ph0">Start Phase 0 →</a><a class="btn hero-btn-ghost" href="#/fde">Jump to the FDE course</a>') + '</div>' +
+        : '<a class="btn hero-btn" href="#/ph0">Start Phase 0 →</a><a class="btn hero-btn-ghost" href="#/fde">Jump to the FDE course</a>') +
+      '<a class="btn hero-btn-ghost" href="#/fde/project">Try the customer pilot capstone →</a></div>' +
       '<dl class="hero-stats"><div><dt>Lessons</dt><dd>' + nL + '</dd></div><div><dt>Auto-graded exercises</dt><dd>' + nE + '</dd></div><div><dt>Projects</dt><dd>' + nP + '</dd></div><div><dt>Installs needed</dt><dd>0</dd></div></dl>' +
       '</div><div class="hero-term" aria-hidden="true"><div class="ht-bar"><i></i><i></i><i></i><span>verify_webhook.py · tests</span></div>' +
       '<pre><span class="ht-c">$ run checks</span>\n<span class="ht-ok">✓</span> fresh signature accepted\n<span class="ht-ok">✓</span> tampered body rejected\n<span class="ht-ok">✓</span> stale timestamp rejected\n<span class="ht-ok">✓</span> malformed header rejected\n<span class="ht-ok">✓</span> constant-time compare\n\n<span class="ht-sum">5 passed</span> <span class="ht-c">in 0.0 s · Pyodide</span></pre></div></section>';
