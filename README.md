@@ -10,6 +10,8 @@
 
 **Live site: [ahmed-fde-study.netlify.app](https://ahmed-fde-study.netlify.app)**
 
+**One project to try first:** [Customer pilot capstone](https://ahmed-fde-study.netlify.app/#/fde/project). Take a simulated helpdesk pilot from an API response to a go/no-go report. Run the result against acceptance criteria in the browser; no customer data or account is needed.
+
 ![Home page: the FDE learning path in order](docs/screenshots/home.jpg)
 
 ## What a forward deployed engineer does
