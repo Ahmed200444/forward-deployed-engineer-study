@@ -687,6 +687,7 @@ body{font-feature-settings:"cv11","ss01","calt";letter-spacing:-.003em}
 }
 @keyframes glow-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-60px,40px,0)}}
 @media (prefers-reduced-motion: reduce){.phase-card:hover,.stat-link:hover,.pager a:hover{transform:none}.btn:active:not(:disabled){transform:none}}
+fieldset.q label>span{min-width:0;overflow-wrap:anywhere}
 
 </style>
 </head>
@@ -41777,7 +41778,7 @@ if sys.platform == "emscripten":
     ROUTES.push({ id: rid(ph, "interview"), phase: P, kind: "interview", group: "Review", title: "Interview prep", n: "" });
     ROUTES.push({ id: rid(ph, "checkpoint"), phase: P, kind: "checkpoint", group: "Review", title: "Phase " + ph.n + " checkpoint", n: "" });
   });
-  var routeIndex = {}; ROUTES.forEach(function(r, i){ routeIndex[r.id] = i; });
+  var routeIndex = Object.create(null); ROUTES.forEach(function(r, i){ routeIndex[r.id] = i; });
 
   function quizDone(id){ return !!(state.quiz[id] && QUIZ[id] && state.quiz[id].best === QUIZ[id].length); }
   function isDone(r){

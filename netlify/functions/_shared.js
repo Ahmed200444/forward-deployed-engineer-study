@@ -50,7 +50,7 @@ function decrypt(v){
 }
 function cookies(event){
   const raw = (event.headers.cookie || event.headers.Cookie || ''), out = {};
-  raw.split(';').forEach(p => { const i = p.indexOf('='); if (i > 0) out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim()); });
+  raw.split(';').forEach(p => { const i = p.indexOf('='); if (i > 0) { try { out[p.slice(0, i).trim()] = decodeURIComponent(p.slice(i + 1).trim()); } catch (e) {} } });
   return out;
 }
 function cookie(name, value, maxAge){ return `${name}=${encodeURIComponent(value)}; Path=/; SameSite=Lax; Secure; HttpOnly; Max-Age=${maxAge}`; }
@@ -101,7 +101,7 @@ async function session(event){
   } catch (e) { return { session: null, cookie: cookie(COOKIE, '', 0) }; }
 }
 function strongSecret(text){
-  const rules = [[/github_pat_[A-Za-z0-9_]{20,}/, 'GitHub token'], [/gh[pousr]_[A-Za-z0-9]{20,}/, 'GitHub token'], [/sk-(?:ant-)?[A-Za-z0-9_-]{20,}/, 'API key'],
+  const rules = [[/github_pat_[A-Za-z0-9_]{20,}/, 'GitHub token'], [/gh[pousr]_[A-Za-z0-9]{20,}/, 'GitHub token'], [/(?<![A-Za-z0-9])sk-(?:ant-)?[A-Za-z0-9_-]{20,}/, 'API key'],
     [/AKIA[0-9A-Z]{16}/, 'AWS access key'], [/AIza[0-9A-Za-z_-]{30,}/, 'Google API key'], [/xox[baprs]-[A-Za-z0-9-]{10,}/, 'Slack token'], [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'private key']];
   for (const [re, n] of rules) if (re.test(text)) return n;
   return null;

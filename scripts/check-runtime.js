@@ -9,7 +9,7 @@ const problems = [];
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex');
 
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-if (!/window\.__PY_BASE__="\/py\/"/.test(html)) problems.push('index.html does not load Python from /py/');
+if (!/window\.__PY_BASE__="\/?py\/"/.test(html)) problems.push('index.html does not load Python from py/');
 for (const f of CORE) if (!fs.existsSync(path.join(py, f))) problems.push('missing py/' + f);
 const lock = JSON.parse(fs.readFileSync(path.join(py, 'pyodide-lock.json'), 'utf8'));
 if (lock.info.version !== '0.26.4') problems.push('pyodide-lock.json is for Pyodide ' + lock.info.version + ', expected 0.26.4');

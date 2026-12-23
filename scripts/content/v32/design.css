@@ -115,3 +115,4 @@ body{font-feature-settings:"cv11","ss01","calt";letter-spacing:-.003em}
 }
 @keyframes glow-drift{from{transform:translate3d(0,0,0)}to{transform:translate3d(-60px,40px,0)}}
 @media (prefers-reduced-motion: reduce){.phase-card:hover,.stat-link:hover,.pager a:hover{transform:none}.btn:active:not(:disabled){transform:none}}
+fieldset.q label>span{min-width:0;overflow-wrap:anywhere}
