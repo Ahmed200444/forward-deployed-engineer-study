@@ -184,6 +184,16 @@ textarea.code:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .out-head{padding:8px 12px;font-size:13px;font-weight:600;border-bottom:1px solid var(--border);background:var(--surface-2)}
 .out-head.pass{background:var(--good-soft);color:var(--good)}
 .out-head.fail{background:var(--bad-soft);color:var(--bad)}
+.err-fix{min-width:0}
+.err-fix .out-head{background:var(--good-soft);color:var(--good)}
+.err-fix-body{padding:10px 12px 12px}
+.err-fix-body p{margin:0 0 8px;overflow-wrap:anywhere}
+.err-fix-body pre{margin:4px 0 0;max-height:none}
+.err-fix-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}
+.err-fix-pair>div{min-width:0}
+.err-fix-tag{font-size:13px;font-weight:600}
+.err-fix-tag.bad{color:var(--bad)}
+.err-fix-tag.good{color:var(--good)}
 .out pre{margin:0;border:0;border-radius:0;background:var(--surface);font-size:13px;max-height:280px;overflow:auto}
 .tests{list-style:none;margin:0;padding:8px 12px}
 .tests li{display:flex;gap:8px;align-items:flex-start;padding:4px 0;font-size:14px;max-width:none}
@@ -41096,7 +41106,7 @@ def _close_charts():
 def _fmt_exc(e, src_name="main.py"):
     if isinstance(e, SyntaxError) and e.filename == src_name:
         line = (e.text or "").rstrip()
-        return f"SyntaxError on line {e.lineno}: {e.msg}" + (f"\n    {line}" if line else "")
+        return f"{type(e).__name__} on line {e.lineno}: {e.msg}" + (f"\n    {line}" if line else "")
     frames = [f for f in traceback.extract_tb(e.__traceback__) if f.filename == src_name]
     if not frames:
         return f"{type(e).__name__}: {e}"
@@ -42257,8 +42267,8 @@ if sys.platform == "emscripten":
         var w = new Worker(url), done = false;
         function finish(r){ if (done) return; done = true; clearTimeout(timer); try { w.terminate(); } catch(e){} URL.revokeObjectURL(url); resolve(r); }
         var timer = setTimeout(function(){ finish({ ok: false, timeout: true, error: "Stopped after 5 seconds. Is there an endless loop?", tests: [], stdout: "" }); }, 5000);
-        w.onmessage = function(ev){ finish(ev.data); };
-        w.onerror = function(ev){ ev.preventDefault && ev.preventDefault(); finish({ ok: false, error: ev.message || "The JavaScript worker failed.", tests: [], stdout: "" }); };
+        w.onmessage = function(ev){ ev.data.lang = "js"; finish(ev.data); };
+        w.onerror = function(ev){ ev.preventDefault && ev.preventDefault(); finish({ ok: false, lang: "js", error: ev.message || "The JavaScript worker failed.", tests: [], stdout: "" }); };
         w.postMessage({ code: code + (tests.length && setup ? "\n" + setup : ""), tests: tests });
       });
     }
@@ -42411,6 +42421,7 @@ if sys.platform == "emscripten":
       '</div>';
     wireSnippets(l);
     wireLineNotes(l);
+    addLessonFixes(l, Array.prototype.filter.call(view.querySelectorAll("pre"), isLessonCode).map(function(pre, i){ return { pre: pre, key: preKey(l, pre, i) }; }));
     openLessonEditors();
     // The questions go in after the lesson code is wired, so their sample blocks stay plain text.
     var inl = placeInlineQuestions(l);
@@ -42914,10 +42925,114 @@ if sys.platform == "emscripten":
     if (onChange) ta.addEventListener("input", onChange);
   }
 
+  /* ---------- how to fix an error ---------- */
+  // Each rule: error type, optional message pattern, what it means, how to fix it, code that fails, the same code corrected.
+  // First match wins, so patterns come before the plain type. The examples are general: they never contain an exercise's answer.
+  var ERROR_FIXES = [
+    ["SyntaxError", /was never closed/, "An opening bracket has no closing bracket.", "Count the brackets on this line and add the missing one.", "print(len(\"cat\")", "print(len(\"cat\"))"],
+    ["SyntaxError", /unterminated .*string/, "A string starts with a quote but never ends.", "Close it with the same kind of quote.", "name = \"Ada", "name = \"Ada\""],
+    ["SyntaxError", /expected ':'/, "Lines that start a block (if, for, while, def, class) end with a colon.", "Add : at the end of the line.", "if 3 > 2\n    print(\"yes\")", "if 3 > 2:\n    print(\"yes\")"],
+    ["SyntaxError", /instead of '='|cannot assign to/, "A single = stores a value. Comparing two values needs ==.", "Use == to compare. To store a value, put the variable name on the left.", "x = 3\nif x = 3:\n    print(\"three\")", "x = 3\nif x == 3:\n    print(\"three\")"],
+    ["SyntaxError", /'return' outside function/, "return only works inside a function.", "Indent the line so it belongs to its def, or use print.", "def double(n):\n    result = n * 2\nreturn result", "def double(n):\n    result = n * 2\n    return result"],
+    ["SyntaxError", null, "Python could not read this line, so nothing ran.", "Check the line for a missing comma, bracket, quote or colon. If it looks right, check the line above it.", "ages = [31 22, 28]", "ages = [31, 22, 28]"],
+    ["TabError", null, "The indentation mixes tabs and spaces.", "Delete the space before each line and indent again with 4 spaces.", "if True:\n    a = 1\n\tb = 2", "if True:\n    a = 1\n    b = 2"],
+    ["IndentationError", /expected an indented block/, "The line above ends with a colon, so the next line must be indented.", "Indent the body by 4 spaces. Use pass if it is empty for now.", "for n in [1, 2]:\nprint(n)", "for n in [1, 2]:\n    print(n)"],
+    ["IndentationError", null, "This line starts in a different column from the rest of its block.", "Give every line in the same block the same number of spaces.", "total = 1\n  total += 1", "total = 1\ntotal += 1"],
+    ["UnboundLocalError", null, "A function that assigns to a name treats it as its own variable, and here it is read before it has a value.", "Pass the value in and return the new one.", "count = 0\ndef add():\n    count += 1\nadd()", "count = 0\ndef add(count):\n    return count + 1\ncount = add(count)"],
+    ["NameError", null, "Python does not know this name yet.", "Check the spelling and capital letters, give it a value before this line, or import it. Text needs quotes.", "total = 5\nprint(totl)", "total = 5\nprint(total)"],
+    ["ModuleNotFoundError", null, "Python cannot find a module with this name.", "Check the spelling. On your own computer, install it first (for example: uv add numpy).", "import maths", "import math"],
+    ["ImportError", null, "The module was found, but it has nothing with this name.", "Check the spelling and capital letters of the name you import.", "from math import squareroot", "from math import sqrt"],
+    ["TypeError", /can only concatenate str|must be str, not/, "Text and numbers cannot be joined with +.", "Use an f-string, or convert the number with str().", "age = 31\nprint(\"Age: \" + age)", "age = 31\nprint(f\"Age: {age}\")"],
+    ["TypeError", /'NoneType' object is not|and 'NoneType'|'NoneType' and/, "A value here is None. That often comes from a function that has no return, or from a method such as list.sort() that changes the list and gives back None.", "Return a value from the function, or do not store the result of such a method.", "nums = [3, 1, 2]\nnums = nums.sort()\nprint(nums[0])", "nums = [3, 1, 2]\nnums.sort()\nprint(nums[0])"],
+    ["TypeError", /missing \d+ required|takes .* positional|unexpected keyword/, "The call does not match the function's parameters.", "Compare the call with the def line and pass exactly the arguments it asks for.", "def area(w, h):\n    return w * h\nprint(area(3))", "def area(w, h):\n    return w * h\nprint(area(3, 4))"],
+    ["TypeError", /not callable/, "Round brackets call a function, but this value is not a function.", "Use square brackets to read an item, and do not reuse a function's name for a variable.", "scores = [90, 80]\nprint(scores(0))", "scores = [90, 80]\nprint(scores[0])"],
+    ["TypeError", /unhashable/, "Dictionary keys and set items cannot be lists, dicts or sets, because those can change.", "Use a tuple as the key.", "places = {[1, 2]: \"home\"}", "places = {(1, 2): \"home\"}"],
+    ["TypeError", /not iterable/, "A loop needs a collection, but this is a single value.", "Loop over a list, a string or range(...).", "for i in 3:\n    print(i)", "for i in range(3):\n    print(i)"],
+    ["TypeError", /not subscriptable|indices must be/, "Square brackets were used on a value, or with an index, that does not support them.", "Print type(...) of the value first. Lists need a whole number; dicts need a key.", "nums = [10, 20]\nprint(nums[\"0\"])", "nums = [10, 20]\nprint(nums[0])"],
+    ["TypeError", null, "An operation got a value of the wrong type.", "Print type(...) of each value on this line, then convert the wrong one, for example with int() or str().", "print(\"3\" * \"4\")", "print(int(\"3\") * int(\"4\"))"],
+    ["ValueError", /invalid literal for int|could not convert string to float/, "This text is not a number, so it cannot be converted.", "Clean the text first, or catch the error for bad input.", "print(int(\"12 kg\"))", "text = \"12 kg\"\nprint(int(text.split()[0]))"],
+    ["ValueError", /to unpack/, "The number of names on the left does not match the number of values on the right.", "Use one name for each value, or check the length first.", "a, b = [1, 2, 3]", "a, b, c = [1, 2, 3]"],
+    ["ValueError", /truth value of/, "A whole array or column cannot be one True or False.", "Use .any() or .all(). To combine conditions use & and |, with brackets around each one.", "import numpy as np\na = np.array([1, 5])\nif a > 3:\n    print(\"big\")", "import numpy as np\na = np.array([1, 5])\nif (a > 3).any():\n    print(\"big\")"],
+    ["ValueError", /matmul|not aligned|core dimension/, "The shapes do not line up: for A @ B, the last size of A must equal the first size of B (or its only size).", "Print both shapes. Then correct the array with the wrong size, or transpose it with .T if its rows and columns are swapped.", "import numpy as np\nX = np.ones((2, 3))\nw = np.ones(2)\nprint(X @ w)", "import numpy as np\nX = np.ones((2, 3))\nw = np.ones(3)\nprint(X @ w)"],
+    ["ValueError", /could not be broadcast|cannot reshape|inconsistent numbers of samples/, "The array sizes do not fit together.", "Print each .shape and make the sizes match.", "import numpy as np\nprint(np.ones(3) + np.ones(2))", "import numpy as np\nprint(np.ones(3) + np.ones(3))"],
+    ["FrozenInstanceError", null, "Objects of a frozen dataclass cannot be changed after they are created.", "Make a changed copy with dataclasses.replace.", "from dataclasses import dataclass\n@dataclass(frozen=True)\nclass Item:\n    price: int\nitem = Item(5)\nitem.price = 6", "from dataclasses import dataclass, replace\n@dataclass(frozen=True)\nclass Item:\n    price: int\nitem = Item(5)\nitem = replace(item, price=6)"],
+    ["JSONDecodeError", null, "This text is not valid JSON.", "Print the text you are parsing. JSON needs double quotes, no comma after the last item, and must not be empty.", "import json\njson.loads(\"{'a': 1}\")", "import json\njson.loads('{\"a\": 1}')"],
+    ["UnicodeDecodeError", null, "The file or bytes use a different text encoding.", "Name the right encoding, usually utf-8.", "b\"caf\\xc3\\xa9\".decode(\"ascii\")", "b\"caf\\xc3\\xa9\".decode(\"utf-8\")"],
+    ["ValueError", null, "The type is right, but this particular value is not allowed. The message after ValueError says which one.", "Correct the value, or catch the error where bad input is expected.", "[1, 2].index(5)", "nums = [1, 2]\nif 5 in nums:\n    print(nums.index(5))"],
+    ["IndexError", null, "The position is past the end. Positions start at 0, so the last one is the length minus 1.", "Check the length first, or loop over the items directly.", "nums = [10, 20]\nprint(nums[2])", "nums = [10, 20]\nprint(nums[1])"],
+    ["KeyError", null, "The dictionary (or table) has no key or column with this name.", "Check the spelling, or use .get(key, default) when a key may be missing.", "ages = {\"Ada\": 36}\nprint(ages[\"Bob\"])", "ages = {\"Ada\": 36}\nprint(ages.get(\"Bob\", 0))"],
+    ["AttributeError", /'NoneType'/, "The value before the dot is None, so it has no methods or attributes.", "Find where it was set. It may come from a function with no return, or a search that found nothing. Check for None before you use it.", "import re\nm = re.search(\"x\", \"abc\")\nprint(m.group())", "import re\nm = re.search(\"x\", \"abc\")\nif m is not None:\n    print(m.group())"],
+    ["AttributeError", null, "This kind of value has no method or attribute with this name.", "Check the spelling, and check type(...) of the value before the dot.", "nums = [1]\nnums.add(2)", "nums = [1]\nnums.append(2)"],
+    ["ZeroDivisionError", null, "The number under the division is 0. This often means an empty list, whose length is 0.", "Decide what the answer should be in that case, and handle it before you divide.", "done, total = 0, 0\nprint(done / total)", "done, total = 0, 0\nif total == 0:\n    print(\"nothing to do yet\")\nelse:\n    print(done / total)"],
+    ["FileNotFoundError", null, "There is no file at this path.", "Check the name and folder, or handle the missing file.", "open(\"note.txt\")", "from pathlib import Path\npath = Path(\"note.txt\")\nif path.exists():\n    print(path.read_text(encoding=\"utf-8\"))"],
+    ["RecursionError", null, "The function keeps calling itself and never stops.", "Add a base case that returns without another call, and make each call move towards it.", "def countdown(n):\n    return countdown(n - 1)\ncountdown(3)", "def countdown(n):\n    if n == 0:\n        return \"done\"\n    return countdown(n - 1)\ncountdown(3)"],
+    ["AssertionError", null, "An assert compared two things and they were different.", "Print the real value next to the expected one, then correct the code that produced it.", "assert round(2.5) == 3", "assert round(2.5) == 2   # Python rounds halves to the even number"]
+  ];
+  var SQL_FIXES = [
+    [/no such column/, "No table in this query has a column with this name.", "Check the spelling, and put text values in single quotes.", "SELECT boro FROM requests;", "SELECT borough FROM requests;"],
+    [/no such table/, "The database has no table with this name.", "Check the spelling of the table after FROM or JOIN.", "SELECT * FROM request;", "SELECT * FROM requests;"],
+    [/ambiguous column/, "Two joined tables both have this column.", "Write the table name before the column.", "SELECT id FROM requests a JOIN requests b ON a.id = b.id;", "SELECT a.id FROM requests a JOIN requests b ON a.id = b.id;"],
+    [/misuse of aggregate/, "COUNT, SUM and AVG cannot be used in WHERE, because WHERE runs before the groups are made.", "Move that condition to HAVING, after GROUP BY.", "SELECT agency FROM requests WHERE COUNT(*) > 1 GROUP BY agency;", "SELECT agency FROM requests GROUP BY agency HAVING COUNT(*) > 1;"],
+    [/syntax error|incomplete input|unrecognized token/, "SQLite could not read the query near the word in the message.", "Look just before that word for a missing comma, bracket or quote, or clauses in the wrong order (SELECT, FROM, WHERE, GROUP BY, HAVING, ORDER BY, LIMIT).", "SELECT id agency, complaint borough x FROM requests;", "SELECT id, agency, complaint, borough FROM requests;"]
+  ];
+  var JS_FIXES = [
+    ["ReferenceError", null, "JavaScript does not know this name yet.", "Check the spelling and capital letters, or declare it with const or let before this line.", "const total = 5;\nconsole.log(totl);", "const total = 5;\nconsole.log(total);"],
+    ["TypeError", /not a function/, "This value is being called like a function, but it is not one.", "Check the method's spelling and the type of the value before the dot.", "[1].push2(2);", "[1].push(2);"],
+    ["TypeError", /of undefined|of null|undefined \(|null \(/, "The value before the dot is undefined or null.", "Check that it exists first, or read it with ?.", "const user = {};\nconsole.log(user.address.city);", "const user = {};\nconsole.log(user.address?.city);"],
+    ["TypeError", /constant variable/, "A const cannot be given a new value.", "Declare it with let if it needs to change.", "const n = 1;\nn = 2;", "let n = 1;\nn = 2;"],
+    ["SyntaxError", null, "JavaScript could not read the code, so nothing ran.", "Check for a missing bracket, quote or comma.", "console.log(\"hi\";", "console.log(\"hi\");"]
+  ];
+  // The advice for one error text, or null when there is no clear match.
+  function errorFix(text, lang){
+    text = String(text || "");
+    var found = text.split("\n").map(function(l){ return l.match(/^\s*(?:[\w.]+\.)?(\w*(?:Error|Exception))(?: on line (\d+))?(?::|$)/); }).filter(Boolean).pop();
+    var type = found ? found[1] : "", rows = null;
+    if (lang === "sql" || /^SQL error/.test(text) || type === "OperationalError") rows = SQL_FIXES.filter(function(r){ return r[0].test(text); }).map(function(r){ return ["SQL error"].concat(r); });
+    else rows = (lang === "js" ? JS_FIXES : ERROR_FIXES).filter(function(r){ return r[0] === type && (!r[1] || r[1].test(text)); });
+    if (!rows.length) return null;
+    var frames = text.match(/^\s+line \d+, in .*$/gm), r = rows[0], at = "";
+    if (found && found[2]) at = "line " + found[2];
+    else if (frames){ var f = frames[frames.length - 1].match(/line (\d+), in [^:]*: ?(.*)$/); if (f) at = "line " + f[1] + (f[2] ? ": " + f[2] : ""); }
+    return { type: r[0], why: r[2], fix: r[3], bad: r[4], good: r[5], at: at };
+  }
+  function errorFixHTML(text, lang){
+    var f = errorFix(text, lang); if (!f) return "";
+    return '<div class="out err-fix"><div class="out-head">How to fix it: ' + esc(f.type) + '</div><div class="err-fix-body">' +
+      (f.at ? '<p><b>Look at</b> <code>' + esc(f.at) + '</code></p>' : '') +
+      '<p><b>What it means:</b> ' + esc(f.why) + '</p><p><b>Fix:</b> ' + esc(f.fix) + '</p>' +
+      '<p class="meta">A small example of the same mistake</p><div class="err-fix-pair"><div><span class="err-fix-tag bad">✗ Before</span><pre><code>' + esc(f.bad) + '</code></pre></div>' +
+      '<div><span class="err-fix-tag good">✓ After</span><pre><code>' + esc(f.good) + '</code></pre></div></div></div></div>';
+  }
+  // Lessons that fail on purpose: the lesson's own code, corrected, with what it prints.
+  var LESSON_FIXES = {
+    "l5#3": ["parse_score is right to refuse this line: the input is wrong, not the function. Correct the code that calls it, so one bad line is reported and the rest still run.",
+      "def parse_score(line):\n    parts = line.split(\",\")\n    if len(parts) != 2:\n        raise ValueError(f\"bad line: {line!r}\")\n    return parts[0].strip(), int(parts[1])\n\nfor line in [\"Ada, 91\", \"no comma here\", \"Grace, 78\"]:\n    try:\n        print(parse_score(line))\n    except ValueError as e:\n        print(\"Skipped:\", e)",
+      "('Ada', 91)\nSkipped: bad line: 'no comma here'\n('Grace', 78)"],
+    "l6#0": ["An empty list has length 0, so the last line of average divides by zero. Handle the empty list before dividing, then keep a test for it.",
+      "def average(numbers):\n    if not numbers:          # new: an empty list has no average\n        return None\n    total = 0\n    for n in numbers:\n        total += n\n    return total / len(numbers)\n\nprint(average([2, 4]))\nprint(average([]))\nassert average([]) is None   # the test that keeps the bug from coming back",
+      "3.0\nNone"],
+    "ph1-l2#1": ["A frozen object cannot be changed. Make a copy with the new value instead; the original stays as it was.",
+      "from dataclasses import dataclass, replace\n\n@dataclass(frozen=True)\nclass Point:\n    x: float\n    y: float\n\np = Point(1, 2)\nmoved = replace(p, x=5)      # a new Point with x changed\nprint(p)\nprint(moved)",
+      "Point(x=1, y=2)\nPoint(x=5, y=2)"],
+    "ph3-l2#s1": ["X has 3 columns, so w needs 3 weights. The message says it at the end: size 2 is different from 3. Give w the missing weight.",
+      "import numpy as np\n\nX = np.array([[3.0, 1.0, 2.0],\n              [1.0, 0.0, 4.0]])\nw = np.array([0.5, 2.0, -1.0])     # 3 weights for 3 columns\nprint(X.shape, w.shape)\nprint(X @ w)",
+      "(2, 3) (3,)\n[ 1.5 -3.5]"]
+  };
+  function addLessonFixes(l, pres){
+    pres.forEach(function(item){
+      var f = LESSON_FIXES[item.key]; if (!f) return;
+      var at = item.pre;
+      while (at.nextElementSibling && at.nextElementSibling.matches(".snip-bar, .snip-panel, .snip-edit-wrap, .line-notes, .lesson-out, .rec-out")) at = at.nextElementSibling;
+      at.insertAdjacentHTML("afterend", '<div class="out lesson-out err-fix" data-lesson-fix="' + item.key + '"><div class="out-head">Corrected code</div><div class="err-fix-body"><p>' + esc(f[0]) + '</p><pre><code>' + esc(f[1]) + '</code></pre>' +
+        '<p class="meta">What it prints</p><pre><code>' + esc(f[2]) + '</code></pre></div></div>');
+    });
+  }
+
   function renderResult(host, res, hasTests){
     var html = "";
     if (res.timeout || !res.ok){
       html += '<div class="out"><div class="out-head fail">' + (res.timeout ? "Took too long" : res.libError ? "Libraries could not be loaded" : "Your code raised an error") + '</div><pre>' + esc(res.error || "") + '</pre></div>';
+      if (!res.timeout && !res.libError) html += errorFixHTML(res.error, res.lang);
     } else if (hasTests){
       var passed = res.tests.filter(function(t){ return t.pass; }).length;
       var all = passed === res.tests.length;
