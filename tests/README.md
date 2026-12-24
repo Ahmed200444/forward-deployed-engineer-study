@@ -18,6 +18,7 @@ node v29.js                        # quiz shuffle/grading, Review, Study log, Pl
                                    #   backup preview/errors/restore/undo, .ps1 download, project counts, local ZIP = export,
                                    #   breadcrumb, phase navigation, Continue card, theme kept across pages, checker messages
 node errors.js                     # lessons that fail on purpose show corrected code; any Python/SQL/JS error explains how to fix it
+node review.js                     # the same code run three times, leaving a page mid-run, libraries in the ZIP, $ in notes, theme in a second tab
 node studylog.js                   # two tabs finish different lessons from an empty day: both completions and log entries survive
 node v31.js ../path/to/v30/index.html  # sidebar Projects/Review, same destinations as v30
 node v30.js                        # rewritten lessons: live output equals the shown panel, SQL row tables, chart, question
