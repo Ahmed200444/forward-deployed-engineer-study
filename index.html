@@ -700,6 +700,97 @@ body{font-feature-settings:"cv11","ss01","calt";letter-spacing:-.003em}
 fieldset.q label>span{min-width:0;overflow-wrap:anywhere}
 
 </style>
+<style id="v33-design">
+/* ===== v33 design layer: a customer site visit. Flat neutral surfaces, one pine green, and the pilot decision sheet as the only rich element. Content, routes and ids are unchanged. ===== */
+:root{--bg:#f5f6f5;--surface:#fff;--surface-2:#eef0ee;--text:#191c1a;--muted:#565d58;--border:#dde0dd;--accent:#17695a;--accent-soft:#e3f0ec;--accent-text:#125648;--on-accent:#fff;--focus:#125648;--focus-ring:0 0 0 3px rgba(23,105,90,.28);--shadow:none;--shadow-hover:none}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#141615;--surface:#1b1e1c;--surface-2:#252927;--text:#e7eae8;--muted:#a2aaa5;--border:#303532;--accent:#74c7b2;--accent-soft:#1d312c;--accent-text:#94d8c6;--on-accent:#0f1a17;--focus:#94d8c6;--focus-ring:0 0 0 3px rgba(116,199,178,.32);--code-bg:#1b1e1c;--editor-bg:#171a18;--shadow:none;--shadow-hover:none}}
+:root[data-theme="dark"]{--bg:#141615;--surface:#1b1e1c;--surface-2:#252927;--text:#e7eae8;--muted:#a2aaa5;--border:#303532;--accent:#74c7b2;--accent-soft:#1d312c;--accent-text:#94d8c6;--on-accent:#0f1a17;--focus:#94d8c6;--focus-ring:0 0 0 3px rgba(116,199,178,.32);--code-bg:#1b1e1c;--editor-bg:#171a18;--shadow:none;--shadow-hover:none}
+
+/* Type: two weights do the work, sentence case everywhere */
+.view h1,.view h2,.view h3,.brand-title,.card-h{font-weight:600;letter-spacing:-.012em}
+.view h1{letter-spacing:-.022em}
+.nav-label,.eyebrow,.phase-pick label,.phase-card .pc-n,.qbox-tag,.pq-level{text-transform:none;letter-spacing:normal;font-weight:500}
+.nav-label{font-size:12.5px}
+.stat .v,.phase-card .pc-t,.progress-row b{font-weight:600}
+
+/* Sidebar */
+.sidebar{background:var(--surface)}
+.brand-mark{background:var(--accent);color:var(--on-accent);box-shadow:none;border-radius:8px}
+.progress-card{background:var(--surface-2);border:0;box-shadow:none}
+.bar,.bar>span{background-image:none}
+.bar>span{background:var(--accent)}
+.nav a{border-left:0;padding-left:12px}
+.nav a[aria-current="page"]{box-shadow:none;font-weight:500}
+.nav a .n svg{display:block;width:16px;height:16px;position:relative;top:2px}
+
+/* Buttons and cards */
+.btn{border-radius:8px;font-weight:500}
+.btn.primary,.btn.primary:hover{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.btn.primary:hover{background:var(--accent-text)}
+.card,.pillar,.phase-card,.stat,.about,.progress-summary{border-radius:12px;box-shadow:none}
+.phase-card:hover,.stat-link:hover,.pager a:hover{transform:none;box-shadow:none;border-color:var(--accent)}
+.home-practice .pillar:hover{box-shadow:none}
+.pillar::before{display:none}
+.pillar{padding:20px}
+.phase-card.pc-feature{background:var(--surface);border:1px solid var(--accent)}
+.view .about-list li{background:transparent;padding:0;border-radius:0}
+.about-list b{font-weight:600}
+.home-stats .stat{background:transparent;border:0;border-top:1px solid var(--border);border-radius:0;padding:12px 0}
+.callout{border-left:0;border-radius:8px;background:var(--surface-2)}
+.read-progress{background:var(--accent)}
+
+/* Hero: the promise beside a finished pilot decision */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;margin:32px 0 40px;padding:0;background:none;color:var(--text);border-radius:0;box-shadow:none;overflow:visible}
+.hero::before,.hero::after{display:none}
+.view .hero h1{font-size:clamp(30px,3.4vw,42px);line-height:1.1;letter-spacing:-.024em;font-weight:600;color:var(--text);margin:0 0 16px;max-width:13em}
+.hero-lede{color:var(--muted);font-size:16.5px;margin-bottom:24px}
+.hero .hero-btn{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:none}
+.hero .hero-btn:hover{background:var(--accent-text)}
+.hero .hero-btn-ghost{background:transparent;border-color:var(--border);color:var(--text)}
+.hero .hero-btn-ghost:hover{background:var(--surface-2)}
+.hero a:focus-visible{outline-color:var(--focus)}
+.hero-by{margin:0;color:var(--muted)}
+.hero-by a{color:var(--text);border-bottom-color:var(--border)}
+.hero-by a:hover{border-bottom-color:var(--text)}
+.hero-stats{grid-column:1/-1;border-block:1px solid var(--border);padding:16px 0}
+.hero-stats dt{color:var(--muted);font-size:13px}
+.hero-stats dd{color:var(--text);font-size:24px;font-weight:600;letter-spacing:normal}
+.hero-stats div{justify-content:flex-end}
+.hero-stats .hs-sub{color:var(--muted);letter-spacing:normal}
+
+/* Pilot decision sheet: figures are what the capstone's own solution reports */
+.sheet{background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden;font-size:14.5px}
+.sheet-head{padding:16px 20px}
+.sheet-head b{display:block;font-weight:600;font-size:16px}
+.sheet-head span{color:var(--muted);font-size:13.5px}
+.view .sheet table{width:100%;margin:0;border-collapse:collapse;border-block:1px solid var(--border);display:table}
+.view .sheet th,.view .sheet td{padding:10px 8px;border:0;border-top:1px solid var(--border);background:none;text-align:left;font-weight:400;vertical-align:top}
+.view .sheet thead th{border-top:0;color:var(--muted);font-size:13px}
+.view .sheet tr>:first-child{padding-left:20px}.view .sheet tr>:last-child{padding-right:20px}
+.view .sheet table{min-width:0}
+.view .sheet td,.view .sheet th{white-space:normal}
+.view .sheet td{font-variant-numeric:tabular-nums}
+.view .sheet td:last-child{white-space:nowrap}
+.view .sheet td:last-child,.view .sheet thead th:last-child{text-align:right}
+.sheet .met{color:var(--accent-text)}
+.sheet-decision{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 20px;background:var(--accent);color:var(--on-accent)}
+.sheet-decision strong{font-size:26px;font-weight:600;line-height:1.1}
+.sheet-decision span{font-size:13.5px}
+.view .hero .sheet-link{display:flex;align-items:center;min-height:48px;padding:0 20px;color:var(--accent-text);font-weight:500;text-underline-offset:3px}
+
+.view .sheet .table-wrap{margin:0;border:0;border-radius:0;overflow:visible}
+.home-stats{margin-top:24px}
+.view .continue,.view .qbox,.view .wex-box{border-left:1px solid var(--border)}
+.view .sheet th,.view .sheet td{font-size:14px}
+:root{--code-bg:#f0f2f0;--editor-bg:#fbfcfb}
+@media (max-width:700px){.sheet{font-size:14px}.view .sheet td,.view .sheet th{white-space:normal;padding:10px 6px}.view .sheet tr>:first-child{padding-left:16px}.view .sheet tr>:last-child{padding-right:16px}.sheet-head,.sheet-decision{padding-inline:16px}.view .hero .sheet-link{padding:0 16px}}
+/* Motion: only responses to a person's action remain */
+.rv{opacity:1}
+.rv.in,.hero.h-intro *,.hero::before{animation:none}
+
+@media (max-width:1180px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:700px){.hero{margin:24px 0 32px;padding:0}.hero-stats{grid-template-columns:1fr 1fr;gap:16px}}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#view">Skip to content</a>
@@ -41866,13 +41957,13 @@ if sys.platform == "emscripten":
   function buildNav(host, ph){
     var which = host.dataset.nav;
     var html = '<ul class="nav nav-top">' +
-      '<li><a href="#/home" data-route="home"><span class="n">⌂</span><span class="t">All phases</span><span class="ok" aria-hidden="true"></span></a></li>' +
-      '<li><a href="#/playground" data-route="playground"><span class="n">▶</span><span class="t">Playground</span><span class="ok" aria-hidden="true"></span></a></li>' +
-      '<li><a href="#/projects" data-route="projects"><span class="n">◆</span><span class="t">Projects</span><span class="ok" aria-hidden="true"></span></a></li>' +
-      '<li><a href="#/review" data-route="review"><span class="n">↻</span><span class="t">Review</span><span class="badge" data-review-badge hidden></span><span class="ok" aria-hidden="true"></span></a></li>' +
-      '<li><a href="#/search" data-route="search"><span class="n">⌕</span><span class="t">Search</span><span class="ok" aria-hidden="true"></span></a></li>' +
-      '<li><a href="#/activity" data-route="activity"><span class="n">≡</span><span class="t">Study log</span><span class="ok" aria-hidden="true"></span></a></li>' +
-      '<li><a href="#/backup" data-route="backup"><span class="n">⇩</span><span class="t">Backup and restore</span><span class="ok" aria-hidden="true"></span></a></li></ul>' +
+      '<li><a href="#/home" data-route="home"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg></span><span class="t">All phases</span><span class="ok" aria-hidden="true"></span></a></li>' +
+      '<li><a href="#/playground" data-route="playground"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 5 11 7-11 7z"/></svg></span><span class="t">Playground</span><span class="ok" aria-hidden="true"></span></a></li>' +
+      '<li><a href="#/projects" data-route="projects"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span class="t">Projects</span><span class="ok" aria-hidden="true"></span></a></li>' +
+      '<li><a href="#/review" data-route="review"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 5v6h-6"/></svg></span><span class="t">Review</span><span class="badge" data-review-badge hidden></span><span class="ok" aria-hidden="true"></span></a></li>' +
+      '<li><a href="#/search" data-route="search"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span><span class="t">Search</span><span class="ok" aria-hidden="true"></span></a></li>' +
+      '<li><a href="#/activity" data-route="activity"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></span><span class="t">Study log</span><span class="ok" aria-hidden="true"></span></a></li>' +
+      '<li><a href="#/backup" data-route="backup"><span class="n"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg></span><span class="t">Backup and restore</span><span class="ok" aria-hidden="true"></span></a></li></ul>' +
       '<p class="nav-label nav-phases-label">Phases</p><div class="nav-phases">';
     PHASES.forEach(function(p){
       var open = p === ph;
@@ -42288,16 +42379,20 @@ if sys.platform == "emscripten":
     PHASES.forEach(function(ph){ nL += ph.lessons.length; nE += ph.exOrder.length; });
     var cont = state.last && routeIndex[state.last] != null && state.last !== "home";
     var html = continueHTML() + '<section class="hero" aria-labelledby="hero-title"><div class="hero-main">' +
-      '<span class="hero-kicker">Forward Deployed Engineer Study</span>' +
-      '<h1 id="hero-title">Ship AI systems where the customer\'s problem lives.</h1>' +
-      '<p class="hero-lede">A forward deployed engineer builds LLM, RAG and agent systems inside a customer\'s company: on their data, in their systems, past their security review. Then they turn what worked into reusable tools. This path goes from Python foundations to that customer work, and every lesson, quiz and exercise runs in this page.</p>' +
+      '<h1 id="hero-title">Learn to build AI inside a customer\'s company</h1>' +
+      '<p class="hero-lede">A forward deployed engineer works on the customer\'s data, in their systems, and gets past their security review. This path starts with Python and builds up to a customer pilot you run and decide on. Lessons, quizzes and exercises all run in this page.</p>' +
       '<div class="hero-cta">' + (cont
-        ? '<a class="btn hero-btn" href="#/fde">The FDE course →</a><a class="btn hero-btn-ghost" href="#/ph0">Phase 0 overview</a>'
-        : '<a class="btn hero-btn" href="#/ph0">Start Phase 0 →</a><a class="btn hero-btn-ghost" href="#/fde">Jump to the FDE course</a>') + '</div>' +
+        ? '<a class="btn hero-btn" href="#/fde">Open the FDE course</a><a class="btn hero-btn-ghost" href="#/ph0">Phase 0 overview</a>'
+        : '<a class="btn hero-btn" href="#/ph0">Start Phase 0</a><a class="btn hero-btn-ghost" href="#/fde">Jump to the FDE course</a>') + '</div>' +
       '<p class="hero-by">Built by Ahmed · <a href="https://github.com/Ahmed200444/forward-deployed-engineer-study" target="_blank" rel="noopener">Source on GitHub<span aria-hidden="true"> ↗</span></a></p>' +
-      '<dl class="hero-stats"><div><dt>Lessons</dt><dd>' + nL + '</dd></div><div><dt>Auto-graded exercises</dt><dd>' + nE + '</dd></div><div><dt>Projects</dt><dd>' + pt.all + '<small class="hs-sub">' + pt.browser + ' in browser · ' + pt.local + ' local</small></dd></div><div><dt>Installs for in-browser work</dt><dd>0</dd></div></dl>' +
-      '</div><div class="hero-term" aria-hidden="true"><div class="ht-bar"><i></i><i></i><i></i><span>verify_webhook.py · tests</span></div>' +
-      '<pre><span class="ht-c">$ run checks</span>\n<span class="ht-ok">✓</span> fresh signature accepted\n<span class="ht-ok">✓</span> tampered body rejected\n<span class="ht-ok">✓</span> stale timestamp rejected\n<span class="ht-ok">✓</span> malformed header rejected\n<span class="ht-ok">✓</span> constant-time compare\n\n<span class="ht-sum">5 passed</span> <span class="ht-c">in 0.0 s · Pyodide</span></pre></div></section>';
+      '</div><aside class="sheet" aria-label="Example pilot decision from the capstone"><div class="sheet-head"><b>Northwind Insurance pilot</b><span>Sorting support tickets by urgency (simulated customer)</span></div>' +
+      '<table><thead><tr><th scope="col">Check</th><th scope="col">Agreed</th><th scope="col">Result</th></tr></thead><tbody>' +
+      '<tr><th scope="row">Accuracy</th><td>85% or more</td><td class="met">90%</td></tr>' +
+      '<tr><th scope="row">Urgent tickets missed</th><td>0</td><td class="met">0</td></tr>' +
+      '<tr><th scope="row">Personal data redacted</th><td>Before the model</td><td class="met">3 tickets</td></tr>' +
+      '<tr><th scope="row">Audit log</th><td>Verifies</td><td class="met">Yes</td></tr></tbody></table>' +
+      '<div class="sheet-decision"><span>Decision</span><strong>Go</strong></div><a class="sheet-link" href="#/fde/project">Run this pilot yourself</a></aside>' +
+      '<dl class="hero-stats"><div><dt>Lessons</dt><dd>' + nL + '</dd></div><div><dt>Auto-graded exercises</dt><dd>' + nE + '</dd></div><div><dt>Projects</dt><dd>' + pt.all + '<small class="hs-sub">' + pt.browser + ' in browser · ' + pt.local + ' local</small></dd></div><div><dt>Installs for in-browser work</dt><dd>0</dd></div></dl>' + '</section>';
     html += '<section class="home-practice" aria-labelledby="home-practice-title"><h2 id="home-practice-title">Try it now</h2>' +
       '<p class="hero-sub2">Pick a short exercise, jump into a customer project, or browse everything you can build.</p><div class="pillars">' +
       '<div class="pillar"><h3>Run your first Python check</h3><p>Write a greeting function and see which test cases pass. A good first stop if you are new to the site.</p><a class="btn" href="#/ex/e1">Open the first exercise</a></div>' +
@@ -42359,7 +42454,7 @@ if sys.platform == "emscripten":
     var h = '<section class="continue card" aria-labelledby="continue-h"><div class="continue-main"><h2 class="card-h" id="continue-h">' + (last ? "Continue studying" : "Start studying") + '</h2>' +
       '<p class="continue-where">' + esc(where) + '</p>' +
       (step ? '<p class="continue-next"><span class="meta">Next:</span> ' + esc(stepLabel(step)) + '</p>' : '<p class="continue-next">Every phase is complete. Review what you missed, or polish a project.</p>') + '</div>' +
-      '<div class="continue-act">' + (step ? '<a class="btn primary" href="#/' + step.id + '">' + (last ? "Continue →" : "Start →") + '</a>' : '<a class="btn primary" href="#/review">Open Review →</a>') +
+      '<div class="continue-act">' + (step ? '<a class="btn primary" href="#/' + step.id + '">' + (last ? "Continue" : "Start") + '</a>' : '<a class="btn primary" href="#/review">Open Review</a>') +
       (last && (!step || last.id !== step.id) ? '<a class="btn" href="#/' + last.id + '">Back to ' + esc(last.title.length > 38 ? last.title.slice(0, 36) + "…" : last.title) + '</a>' : '') + '</div></section>';
     return h;
   }
