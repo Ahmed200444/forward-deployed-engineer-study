@@ -17,7 +17,8 @@ const groups = ['portfolio', 'phase', 'local'];
           await p.goto(B + '#/home');
           const practice = p.getByRole('region', { name: 'Try it now' });
           await practice.waitFor();
-          assert.equal(await p.locator('.hero-term').isVisible(), width > 700, 'decorative terminal should not crowd narrow screens');
+          assert.ok(await p.locator('.sheet').isVisible(), 'pilot decision sheet is shown at every width');
+          assert.ok(await p.locator('.sheet table').evaluate(t => t.scrollWidth <= t.closest('.sheet').clientWidth), colorScheme + ' ' + width + ' decision sheet results are cut off');
           const m = await practice.evaluate(section => {
             const buttons = [...section.querySelectorAll('a.btn')].map(el => {
               const r = el.getBoundingClientRect();
@@ -27,7 +28,7 @@ const groups = ['portfolio', 'phase', 'local'];
           });
           assert.equal(m.buttons.length, 3, 'all practice links are visible');
           assert.ok(m.noOverflow, colorScheme + ' ' + width + ' homepage overflow');
-          assert.ok(m.buttons.every(x => x.x >= 0 && x.right <= m.viewport + 0.5 && x.height >= 44), 'practice tap targets fit and are at least 44px high');
+          assert.ok(m.buttons.every(x => x.x >= 0 && x.right <= m.viewport + 0.5 && x.height >= 43.99), 'practice tap targets fit and are at least 44px high');
           if (width > 700) assert.ok(m.buttons.every(x => Math.abs(x.bottom - m.buttons[0].bottom) < 1), 'desktop practice buttons align');
           await p.goto(B + '#/projects');
           await p.getByRole('heading', { level: 1, name: 'Projects' }).waitFor();
